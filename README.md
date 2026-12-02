@@ -1,21 +1,30 @@
-# ESP32-T4-S3-MicroPython-Template
+# Public Transport Information and Interaction on ESP32
 
-Welcome to the lab using the ESP32-T4-S3 LilyGO!
+## Introduction
 
-This repository serves as a foundation for software engineering projects aimed at the ESP32 hardware.
-This document will guide you through the setup process and help you prepare to work with your ESP32 hardware.
+This project is a public transport information system developed for the ESP32 T4-S3 LilyGO.
+The system is designed to provide public transport information for the Karlskrona region.
+
+The application uses a touchscreen interface where the user can navigate between different screens.
+It displays live departure information such as departure time, line, destination and current departure status.
+The user can search for stops, select a transport type, change between light and dark theme, save settings and manually refresh departure information.
+The system also contains a journey search where the user can select a starting stop and a final destination.
+The application then displays the journey that arrives earliest at the final destination.
+
+The project is developed using MicroPython, LVGL and PlatformIO on an ESP32 T4-S3.
+Public transport data is retrieved using Trafiklab APIs, including the Trafiklab Realtime API and ResRobot.
 
 The supplied firmware already contains MicroPython and LVGL. You write Python;
 you do not compile MicroPython, LVGL, or a GUI library.
 
 ---
 
-# How to get started
+## Getting started
 
 The student workflow works on Windows, Linux, and macOS. The first PlatformIO
 setup can take several minutes while tools are installed.
 
-## PlatformIO
+### PlatformIO
 
 1. Install Visual Studio Code
    * Visit [Visual Studio Code's website](https://code.visualstudio.com/download) and download the latest version or use the package manager of your system.
@@ -25,7 +34,7 @@ setup can take several minutes while tools are installed.
    * Search for ["PlatformIO IDE"](https://marketplace.visualstudio.com/items?itemName=platformio.platformio-ide) and install it.
 
 
-## Linux: serial port access
+### Linux: serial port access
 
 Windows and macOS need no extra setup. On Linux the board's serial port is
 owned by a system group, so PlatformIO cannot open it until you grant access.
@@ -48,7 +57,7 @@ sudo usermod -aG dialout $USER   # or uucp
 
 Log out and back in for the group change to take effect.
 
-## How to run the program
+## Building and running
 
 1. Open the locally cloned repository with Visual Studio Code
     * If the "Do you trust the authors of the files in this folder?" dialog appears, click on "Yes, I trust the authors"
@@ -65,27 +74,84 @@ alone.
 
 ![PlatformIO tasks for this project](./assets/screenshot.png)
 
+After the application starts, the user can swipe left and right on the touchscreen to move between the different screens.
+The application contains five main screens:
+- Start screen
+- Departure information
+- Settings
+- Journey selection
+- Journey results
 ---
 
-# What to add where
+## Project files
 
-Your code belongs in the `/project` folder. The only place you should add, change, or remove things from is the [**/project**](project/main.py) folder. Changing anything else might break the code and cause a lot of headaches for all involved parties.
+The main application code is located in the project/ folder. The supplied BTH/LILYGO skeleton source files should remain unchanged.
+Important application files include:
+- project/main.py – main application code
+- project/karlskrona_stops.txt – local list of Karlskrona stops
+- project/secrets.py – Wi-Fi information and API keys
 
-## How to connect to Wi-Fi
+### How to connect to Wi-Fi
 
 The T4-S3 has built-in Wi-Fi, but it cannot connect to eduroam. Use another
 network or a phone hotspot.
 
-Add or modify the `project/secrets.py` file, then set the SSID
-(network name) and password.
+Add or modify the project/secrets.py file and enter the Wi-Fi information and API keys required by the application.
 
 ```python
 WIFI_SSID      = "SSID"
 WIFI_PASSWORD  = "PWD"
+TRAFIKLAB_API_KEY = "TRAFIKLAB_API_KEY"
+RESROBOT_API_KEY = "RESROBOT_API_KEY"
 ```
 
 Never commit real credentials to GitHub. `project/secrets.py` is excluded by
 the supplied `.gitignore`.
+
+## Data sources and attribution
+
+Public transport data used by the application is retrieved from Trafiklab.
+The departure screen uses live data from the Trafiklab Realtime API. Journey searches use the ResRobot API.
+Attribution is also displayed inside the application on the Settings screen as: Data from Trafiklab.se
+
+## Features
+
+The following user stories from the project specification have been implemented:
+
+- [x] US1.1: As a user, I want to see a starting screen displaying the project name, current program version, group number, and members' names.
+- [x] US1.2B: As a user, I want to see the departure screen showing departure time, line, destination
+and departure status for destinations in Karlskrona using live data from Trafiklab.
+- [x] US2.1: As a user, I want to navigate between different screens by sliding a finger over the touchscreen.
+- [x] US3.1: As a user, I want to access a settings screen.
+- [x] US3.2C: As a user, I want to search and select different stops for US1.2B.
+- [x] US3.3: As a user, I want to select a transport type (bus, train, ferry and all) using a dropdown.
+- [x] US3.4: As a user, I want to save my current settings as the default and have them restored when the device restarts.
+- [x] US3.5: As a user, I want to reset my current settings to the stored default settings.
+- [x] US4.1: As a user, I want the live departure data to update automatically in 60 seconds.
+- [x] US4.2B: As a user, I want to manually refresh the departure data with a button in the settings screen.
+- [x] US4.3: As a user, I want to see the current Wi-Fi connection and live data status on the settings screen.
+- [x] US5.1: As a user, I want to access a journey selection screen.
+- [x] US5.2B: As a user, I want to search for and select a starting stop and a final destination stop for US5.3.
+- [x] US5.3B: As a user, I want to see the top matching journey based on arrival time to the final destination,
+including departure times for the intermediate stops where transportation must be changed.
+
+## Quality assurance
+
+The project has mainly been tested manually on the physical ESP32 T4-S3 device during development.
+Features were tested after implementation to make sure that the touchscreen interface and public transport functions behaved as expected.
+
+The manual testing included:
+- Starting the application and checking the start screen.
+- Swiping between all screens.
+- Searching and selecting different stops.
+- Testing bus, train, ferry and all transport filters.
+- Testing automatic and manual departure refresh.
+- Testing Wi-Fi and live data status.
+- Saving settings and checking that they are restored.
+- Resetting settings to the stored default.
+- Searching for journeys using different starting and destination stops.
+- Checking that the journey with the earliest arrival time is selected.
+- Testing invalid selections such as using the same stop as both start and destination.
 
 ---
 
